@@ -19,20 +19,51 @@ AIコーディングエージェントの使い方を学ぶ書籍の練習用で
 
 ## セットアップ
 
-```console
+コマンドは Windows の PowerShell で実行する前提で書いています。
+
+### Node.js のバージョンを合わせる
+
+`pnpm install` の前に、Node.js を `.node-version` に書かれたバージョン（22）に切り替えてください。ほかのバージョンでは `pnpm install` が `ERR_PNPM_UNSUPPORTED_ENGINE` で止まります（`package.json` の `engines` と `.npmrc` の `engine-strict=true` のため）。
+
+[fnm](https://github.com/Schniz/fnm) を使う場合の手順です。
+
+```powershell
+winget install Schniz.fnm   # fnm が入っていない場合だけ
+fnm env --use-on-cd --shell powershell | Out-String | Invoke-Expression
+fnm install                 # .node-version のバージョンを入れる
+fnm use                     # .node-version のバージョンに切り替える
+node -v                     # v22.x と表示されれば OK
+```
+
+2行目の `fnm env ...` は、PowerShell を開くたびに必要です。毎回打たずに済ませるには、この行を `$PROFILE`（PowerShell のプロファイル）に追記してください。
+
+### 依存のインストールとテスト
+
+```powershell
 pnpm install
 pnpm test
 ```
 
+### APIとデータベース
+
 APIを動かすときは、PostgreSQL を Docker で起動してからデータを入れます。
 
-```console
+```powershell
 cp .env.example .env
 docker compose up -d db
 pnpm db:migrate
 pnpm db:seed
 pnpm dev:api
 ```
+
+`docker compose up -d db` が `Bind for 0.0.0.0:5432 failed: port is already allocated` で失敗するときは、ほかの PostgreSQL（別の案件のコンテナなど）が 5432 番を使っています。次のコマンドで、使っているものを確かめられます。
+
+```powershell
+docker ps --filter "publish=5432"
+Get-NetTCPConnection -LocalPort 5432 -State Listen
+```
+
+ほかのものは止めずに、こちらのポートを変えてください。`.env` の `DB_PORT` を空いている番号（例：`DB_PORT=5433`）にしてから、`docker compose up -d db` をもう一度実行します。Docker のポート設定と `pnpm db:migrate`／`db:seed`／`dev:api` の接続先は、どちらも `.env` の `DB_PORT` を読むので、変えるのはこの1か所だけです。DBeaver や psql などのツールで接続するときも、ポートを同じ番号にしてください。
 
 `http://localhost:8787/api/products` で商品一覧が返れば成功です。単体テスト（`pnpm test`）は Docker なしで動きます（メモリ上の PostgreSQL＝PGlite を使います）。
 
