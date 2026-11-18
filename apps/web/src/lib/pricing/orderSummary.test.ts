@@ -38,56 +38,49 @@ describe('buildOrderSummary', () => {
   it('付与予定ポイント：BT-350 1点で33ポイント', () => {
     expect(buildOrderSummary([item('BT-350')]).pointsToEarn).toBe(33);
   });
+
+  it('カートが空：合計0円、消費税0円', () => {
+    const summary = buildOrderSummary([]);
+    expect(summary.total).toBeYen(0);
+    expect(summary.taxTotal).toBeYen(0);
+  });
+
+  it('商品10種類を1点ずつ、すべて包装：合計30,010円、うち消費税2,728円', () => {
+    const codes = Object.keys(PRODUCTS) as ProductCode[];
+    expect(codes).toHaveLength(10);
+    const summary = buildOrderSummary(codes.map((code) => item(code, 1, true)));
+    expect(summary.total).toBeYen(30010);
+    expect(summary.taxTotal).toBeYen(2728);
+  });
 });
 
 // 金額計算テストケース（消費税）：docs/test/金額計算テストケース.xlsx の No.1～8。
 // 正しい消費税＝税率ごとの税込合計 × 10 ÷ 110 を1回だけ切り捨て（KEC-17、PR #142）
+// 1行＝表の1行（No.順）。total は「税込合計」、tax は「消費税（正）」の列の値をそのまま書く。
+const taxCases: { id: string; caseName: string; items: CartItem[]; total: number; tax: number }[] = [
+  { id: 'TC-TAX-001', caseName: 'BT-350 1点', items: [item('BT-350')], total: 3300, tax: 300 },
+  { id: 'TC-TAX-002', caseName: '包装1点', items: [item('BT-350', 1, true)], total: 3650, tax: 331 },
+  { id: 'TC-TAX-003', caseName: '包装2点', items: [item('BT-350', 1, true), item('BT-500', 1, true)], total: 7850, tax: 713 },
+  { id: 'TC-TAX-004', caseName: '保存容器S・M・Lをそれぞれ包装', items: [item('FC-S', 1, true), item('FC-M', 1, true), item('FC-L', 1, true)], total: 4460, tax: 405 },
+  { id: 'TC-TAX-005', caseName: 'リネンふきん2点＋包装2点（1行）', items: [item('LT-01', 2, true)], total: 4000, tax: 363 },
+  { id: 'TC-TAX-006', caseName: '木のマグカップ＋包装', items: [item('MG-01', 1, true)], total: 2990, tax: 271 },
+  { id: 'TC-TAX-007', caseName: 'すっきりボトル3点（包装なし）', items: [item('SB-480', 3)], total: 8910, tax: 810 },
+  { id: 'TC-TAX-008', caseName: 'バスタオル＋マグ＋包装2点', items: [item('LT-02', 1, true), item('MG-01', 1, true)], total: 8840, tax: 803 },
+];
+
+const yen = (value: number) => value.toLocaleString('ja-JP');
+
 describe('buildOrderSummary（金額計算テストケース：消費税）', () => {
-  it('[TC-TAX-001] BT-350 1点：税込3,300円の消費税は300円', () => {
-    const summary = buildOrderSummary([item('BT-350')]);
-    expect(summary.total).toBeYen(3300);
-    expect(summary.taxTotal).toBeYen(300);
+  // '$title' だと名前が引用符で囲まれて途中で切られるため、'%s' でそのまま出す。
+  it.each(
+    taxCases.map((c) => [`[${c.id}] ${c.caseName}：税込${yen(c.total)}円の消費税は${yen(c.tax)}円`, c] as const),
+  )('%s', (_title, { items, total, tax }) => {
+    const summary = buildOrderSummary(items);
+    expect(summary.total).toBeYen(total);
+    expect(summary.taxTotal).toBeYen(tax);
   });
 
-  it('[TC-TAX-002] 包装1点：税込3,650円の消費税は331円', () => {
-    const summary = buildOrderSummary([item('BT-350', 1, true)]);
-    expect(summary.total).toBeYen(3650);
-    expect(summary.taxTotal).toBeYen(331);
-  });
-
-  it('[TC-TAX-003] 包装2点：税込7,850円の消費税は713円', () => {
-    const summary = buildOrderSummary([item('BT-350', 1, true), item('BT-500', 1, true)]);
-    expect(summary.total).toBeYen(7850);
-    expect(summary.taxTotal).toBeYen(713);
-  });
-
-  it('[TC-TAX-004] 保存容器S・M・Lをそれぞれ包装：税込4,460円の消費税は405円', () => {
-    const summary = buildOrderSummary([item('FC-S', 1, true), item('FC-M', 1, true), item('FC-L', 1, true)]);
-    expect(summary.total).toBeYen(4460);
-    expect(summary.taxTotal).toBeYen(405);
-  });
-
-  it('[TC-TAX-005] リネンふきん2点＋包装2点（1行）：税込4,000円の消費税は363円', () => {
-    const summary = buildOrderSummary([item('LT-01', 2, true)]);
-    expect(summary.total).toBeYen(4000);
-    expect(summary.taxTotal).toBeYen(363);
-  });
-
-  it('[TC-TAX-006] 木のマグカップ＋包装：税込2,990円の消費税は271円', () => {
-    const summary = buildOrderSummary([item('MG-01', 1, true)]);
-    expect(summary.total).toBeYen(2990);
-    expect(summary.taxTotal).toBeYen(271);
-  });
-
-  it('[TC-TAX-007] すっきりボトル3点（包装なし）：税込8,910円の消費税は810円', () => {
-    const summary = buildOrderSummary([item('SB-480', 3)]);
-    expect(summary.total).toBeYen(8910);
-    expect(summary.taxTotal).toBeYen(810);
-  });
-
-  it('[TC-TAX-008] バスタオル＋マグ＋包装2点：税込8,840円の消費税は803円', () => {
-    const summary = buildOrderSummary([item('LT-02', 1, true), item('MG-01', 1, true)]);
-    expect(summary.total).toBeYen(8840);
-    expect(summary.taxTotal).toBeYen(803);
-  });
+  // 表の No.9 は判定「未確定」で期待値がまだない。buildOrderSummary もクーポンを受け取れない。
+  // 表に期待値が入り、buildOrderSummary がクーポンを扱えるようになったら taxCases に移す。
+  it.todo('[TC-TAX-009] クーポン500円引き＋包装あり：値引き後の税込合計で消費税を計算する');
 });
