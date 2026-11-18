@@ -1,5 +1,5 @@
 import { schema } from '@komorebi/db';
-import { asc, eq } from 'drizzle-orm';
+import { asc, eq, inArray } from 'drizzle-orm';
 import { Hono } from 'hono';
 import type { Db } from '../db';
 
@@ -11,6 +11,16 @@ export interface ProductListItem {
   category: string;
   price: number;
   colors: { color: string; stock: number; image: string | null }[];
+}
+
+function groupBy<T, K>(list: T[], key: (item: T) => K): Map<K, T[]> {
+  const map = new Map<K, T[]>();
+  for (const item of list) {
+    const group = map.get(key(item));
+    if (group) group.push(item);
+    else map.set(key(item), [item]);
+  }
+  return map;
 }
 
 /** GET /api/products（商品一覧。カテゴリで絞り込み） */
@@ -25,11 +35,21 @@ export function productRoutes(db: Db) {
       .where(category ? eq(products.category, category) : undefined)
       .orderBy(asc(products.code));
 
-    const items: ProductListItem[] = [];
-    for (const product of rows) {
-      const stocks = await db.select().from(inventory).where(eq(inventory.productCode, product.code));
-      const images = await db.select().from(productImages).where(eq(productImages.productCode, product.code));
-      items.push({
+    if (rows.length === 0) return c.json({ items: [] });
+
+    // 在庫と画像は、商品ごとではなく一覧の商品コードでまとめて取得する（SQLは商品数によらず3本）
+    const codes = rows.map((product) => product.code);
+    const [allStocks, allImages] = await Promise.all([
+      db.select().from(inventory).where(inArray(inventory.productCode, codes)),
+      db.select().from(productImages).where(inArray(productImages.productCode, codes)),
+    ]);
+    const stocksByCode = groupBy(allStocks, (stock) => stock.productCode);
+    const imagesByCode = groupBy(allImages, (image) => image.productCode);
+
+    const items: ProductListItem[] = rows.map((product) => {
+      const stocks = stocksByCode.get(product.code) ?? [];
+      const images = imagesByCode.get(product.code) ?? [];
+      return {
         code: product.code,
         name: product.name,
         category: product.category,
@@ -39,8 +59,8 @@ export function productRoutes(db: Db) {
           stock: stock.stock,
           image: images.find((image) => image.color === stock.color && image.width === 400)?.url ?? null,
         })),
-      });
-    }
+      };
+    });
     return c.json({ items });
   });
 

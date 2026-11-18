@@ -65,9 +65,9 @@ describe('GET /health', () => {
 });
 
 // 2026-10-29 16:05 ステージングの応答時間アラート（p95 3.4秒）の調査用。
-// it.fails は「いまは失敗する」ことを確かめるテスト。直したら it に戻す。
+// 在庫と画像を商品一覧に対してまとめて取得するように直したので it に戻した。
 describe('GET /api/products の発行SQL', () => {
-  it.fails('[TC-API-004][B4] 商品一覧（10件）を返すSQLは3本以内', async () => {
+  it('[TC-API-004][B4] 商品一覧（10件）を返すSQLは3本以内', async () => {
     const ctx = await createTestDb();
     try {
       const response = await createApp(ctx.db).request('/api/products');
