@@ -42,7 +42,6 @@ describe('normalizePhoneNumber', () => {
 });
 
 // お届け先の入力ゆれ。スマートフォンの日本語入力では全角数字や長音記号が入る。
-// it.fails は「いまは失敗する」ことを確かめるテスト。直したら it に戻す。
 describe('normalizePostalCode（全角・記号のゆれ）', () => {
   const variants: [string, string][] = [
     ['１２３－４５６７', '全角数字と全角ハイフン'],
@@ -56,7 +55,7 @@ describe('normalizePostalCode（全角・記号のゆれ）', () => {
   ];
   variants.forEach(([input, note], index) => {
     const id = `TC-ADR-${String(index + 1).padStart(2, '0')}`;
-    it.fails(`[${id}][B8] ${note}「${input}」→ 123-4567`, () => {
+    it(`[${id}][B8] ${note}「${input}」→ 123-4567`, () => {
       expect(normalizePostalCode(input)).toBe('123-4567');
     });
   });
@@ -74,7 +73,7 @@ describe('normalizePhoneNumber（全角・記号のゆれ）', () => {
   ];
   variants.forEach(([input, note], index) => {
     const id = `TC-ADR-${String(index + 11).padStart(2, '0')}`;
-    it.fails(`[${id}][B8] ${note}「${input}」→ 0450003127`, () => {
+    it(`[${id}][B8] ${note}「${input}」→ 0450003127`, () => {
       expect(normalizePhoneNumber(input)).toBe('0450003127');
     });
   });
