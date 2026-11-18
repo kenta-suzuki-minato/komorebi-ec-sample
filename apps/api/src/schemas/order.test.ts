@@ -11,7 +11,7 @@ describe('createOrderSchema', () => {
     expect(result.usePoints).toBe(0);
   });
 
-  it.each(['無地', '御歳暮', '御年賀', '内祝'])('表書き「%s」を受け付ける', (omotegaki) => {
+  it.each(['無地', '御歳暮', '御年賀', '内祝', '御祝'])('表書き「%s」を受け付ける', (omotegaki) => {
     expect(
       createOrderSchema.safeParse({ items: [{ productCode: 'MG-01', qty: 1 }], noshi: { omotegaki } }).success,
     ).toBe(true);

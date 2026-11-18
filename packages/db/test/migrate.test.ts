@@ -32,4 +32,12 @@ describe('migrate / seed', () => {
       ),
     ).rejects.toThrow();
   });
+
+  it('のしの表書き「御祝」を保存できる（#147）', async () => {
+    await exec(
+      "INSERT INTO orders (id, order_no, ordered_at, status, total_incl_tax, noshi_omotegaki) VALUES ('00000000-0000-0000-0000-000000000002', 'KS-2', now(), 'new', 0, '御祝')",
+    );
+    const saved = await query("SELECT noshi_omotegaki FROM orders WHERE order_no = 'KS-2'");
+    expect(saved.rows[0]?.noshi_omotegaki).toBe('御祝');
+  });
 });

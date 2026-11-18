@@ -29,6 +29,7 @@ describe('toShipmentCsv', () => {
     ['御歳暮', 'N1'],
     ['御年賀', 'N2'],
     ['内祝', 'N3'],
+    ['御祝', 'N4'],
   ])('のし「%s」はコード %s', (noshi, code) => {
     expect(toShipmentCsv([{ ...row, noshi }]).split('\r\n')[1]?.endsWith(`,${code}`)).toBe(true);
   });
