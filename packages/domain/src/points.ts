@@ -20,9 +20,17 @@ export function calcUsablePoints(balance: number, requested: number, payableAmou
   return Math.min(requested, balance, payableAmount);
 }
 
-/** ポイントの有効期限：最後に購入した日から1年間。"YYYY-MM-DD" で返す */
+/** 日本時間（UTC+9。夏時間なし）と UTC の差 */
+const JST_OFFSET_MS = 9 * 60 * 60 * 1000;
+
+/**
+ * ポイントの有効期限：最後に購入した日から1年間。"YYYY-MM-DD"（日本時間の日付）で返す。
+ * 「購入した日」は注文確定日時（orders.ordered_at）の日本時間の日付（要件定義書_ポイント 2章）。
+ * 実行環境のタイムゾーンに左右されないよう、UTC+9 にずらしてから UTC のメソッドで日付を取り出す。
+ */
 export function calcPointExpiryDate(lastPurchasedAt: Date): string {
-  const expiry = new Date(lastPurchasedAt.getTime());
+  const expiry = new Date(lastPurchasedAt.getTime() + JST_OFFSET_MS);
+  // 2月29日に購入した場合の扱いは未決（お客様に確認中）。ここでは決めずに setUTCFullYear の結果に任せている。
   expiry.setUTCFullYear(expiry.getUTCFullYear() + 1);
   return expiry.toISOString().slice(0, 10);
 }
