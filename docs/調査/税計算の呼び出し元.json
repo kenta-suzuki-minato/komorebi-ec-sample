@@ -1,0 +1,125 @@
+﻿{
+    "callers":  [
+                    {
+                        "place":  "その他",
+                        "file":  "packages/domain/src/tax.ts",
+                        "line":  33,
+                        "function":  "taxIncluded",
+                        "role":  "計算している",
+                        "rounding":  "切り捨て",
+                        "perLine":  false,
+                        "usesCalcOrderTotals":  false
+                    },
+                    {
+                        "place":  "その他",
+                        "file":  "packages/domain/src/tax.ts",
+                        "line":  48,
+                        "function":  "calcOrderTotals",
+                        "role":  "計算している",
+                        "rounding":  "切り捨て",
+                        "perLine":  false,
+                        "usesCalcOrderTotals":  true
+                    },
+                    {
+                        "place":  "注文画面",
+                        "file":  "apps/web/src/lib/pricing/productLines.ts",
+                        "line":  15,
+                        "function":  "buildProductLines",
+                        "role":  "計算している",
+                        "rounding":  "切り捨て",
+                        "perLine":  true,
+                        "usesCalcOrderTotals":  false
+                    },
+                    {
+                        "place":  "注文画面",
+                        "file":  "apps/web/src/lib/pricing/wrapping.ts",
+                        "line":  20,
+                        "function":  "buildGiftWrapLines",
+                        "role":  "計算している",
+                        "rounding":  "四捨五入",
+                        "perLine":  true,
+                        "usesCalcOrderTotals":  false
+                    },
+                    {
+                        "place":  "注文画面",
+                        "file":  "apps/web/src/lib/pricing/orderSummary.ts",
+                        "line":  10,
+                        "function":  "buildOrderSummary",
+                        "role":  "計算している",
+                        "rounding":  "なし",
+                        "perLine":  true,
+                        "usesCalcOrderTotals":  false
+                    },
+                    {
+                        "place":  "注文確認メール",
+                        "file":  "apps/api/src/mail/orderConfirmation.ts",
+                        "line":  12,
+                        "function":  "taxOfIncluded（renderOrderConfirmationMail の33行目 standardTax から呼び出し）",
+                        "role":  "計算している",
+                        "rounding":  "切り捨て",
+                        "perLine":  false,
+                        "usesCalcOrderTotals":  false
+                    },
+                    {
+                        "place":  "注文確認メール",
+                        "file":  "apps/api/src/mail/orderConfirmation.ts",
+                        "line":  31,
+                        "function":  "renderOrderConfirmationMail（taxTotal = calcOrderTotals の結果）",
+                        "role":  "表示しているだけ",
+                        "rounding":  "なし",
+                        "perLine":  false,
+                        "usesCalcOrderTotals":  true
+                    },
+                    {
+                        "place":  "注文確認メール",
+                        "file":  "apps/api/src/mail/orderConfirmationTemplate.ts",
+                        "line":  13,
+                        "function":  "ORDER_CONFIRMATION_TEMPLATE（{{{taxTotal}}}）",
+                        "role":  "表示しているだけ",
+                        "rounding":  "なし",
+                        "perLine":  false,
+                        "usesCalcOrderTotals":  false
+                    },
+                    {
+                        "place":  "注文確認メール",
+                        "file":  "apps/api/src/mail/orderConfirmationTemplate.ts",
+                        "line":  14,
+                        "function":  "ORDER_CONFIRMATION_TEMPLATE（{{{standardTax}}}）",
+                        "role":  "表示しているだけ",
+                        "rounding":  "なし",
+                        "perLine":  false,
+                        "usesCalcOrderTotals":  false
+                    },
+                    {
+                        "place":  "領収書",
+                        "file":  "apps/api/src/receipt/receipt.ts",
+                        "line":  30,
+                        "function":  "buildReceipt",
+                        "role":  "計算している",
+                        "rounding":  "切り捨て",
+                        "perLine":  false,
+                        "usesCalcOrderTotals":  false
+                    },
+                    {
+                        "place":  "領収書",
+                        "file":  "apps/api/src/receipt/receipt.ts",
+                        "line":  38,
+                        "function":  "buildReceipt（taxRows の tax）",
+                        "role":  "表示しているだけ",
+                        "rounding":  "なし",
+                        "perLine":  false,
+                        "usesCalcOrderTotals":  false
+                    }
+                ],
+    "unsure":  [
+                   "apps/web には src/lib/pricing/ 以外の画面コンポーネントが見当たらず、OrderSummary.taxTotal や OrderLine.taxAmount を実際に画面へ出している箇所は確認できなかった（型定義 apps/web/src/lib/pricing/types.ts:22, 30 は表示用の項目と書かれているが、型なので一覧には入れていない）。",
+                   "packages/db/migrations/0001_init.sql:54-59 に order_taxes.tax_amount 列があるが、apps・batch・packages の中でこの列に書き込む／読み出すコードは見つからなかった。注文確定時に税額を保存する処理がどこにあるのか（まだ無いのか）はわからない。",
+                   "batch（export-orders.ts、points-expiry.ts）には税額の計算・表示はなかった。",
+                   "apps/web/src/lib/pricing/orderSummary.ts:10 は明細ごとの税額（productLines.ts:15 の切り捨て、wrapping.ts:20 の Math.round）を足しているだけで、それ自体は丸めていないため rounding を「なし」にした。注文単位で1回計算するルール（AGENTS.md）には合っていない。",
+                   "wrapping.ts:20 は Math.round((amount * 0.1) / 1.1) で小数の掛け算も使っている。手計算では 350円 → 31.8 → 32円（切り捨てなら31円）になるが、テストは実行していないので実際の結果は確認していない。",
+                   "apps/api/src/receipt/receipt.ts:20, 28-30 は税率を 0.1 に固定し、taxRateCode を見ずに全明細を合計している。apps/api/src/mail/orderConfirmation.ts:7 も 0.1 固定で、テンプレートの「10%対象」は文字列に直接書かれている。軽減税率の明細が入ったときの動作は確かめていない。",
+                   "「表示しているだけ」の行の rounding は、その場所では丸めていないので「なし」にしている。値のもとになった計算の丸め方は、対応する「計算している」の行を参照。",
+                   "未追跡の .claude/ と tools/ は対象外（apps・batch・packages 以外）なので確認していない。node_modules の中も見ていない。",
+                   "grep で拾える書き方（tax・税・rate・0.1・1.1・110・/ 11 など）で探した。変数名を変えた計算や、文字列で組み立てる計算などはこの方法では見つからない可能性がある。"
+               ]
+}

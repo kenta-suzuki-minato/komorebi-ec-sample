@@ -1,0 +1,24 @@
+{
+  "type": "object",
+  "properties": {
+    "callers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "place": { "type": "string", "enum": ["注文画面", "注文確認メール", "領収書", "バッチ", "その他"] },
+          "file": { "type": "string" },
+          "line": { "type": "integer" },
+          "function": { "type": "string" },
+          "role": { "type": "string", "enum": ["計算している", "表示しているだけ"] },
+          "rounding": { "type": "string", "enum": ["切り捨て", "四捨五入", "切り上げ", "なし"] },
+          "perLine": { "type": "boolean" },
+          "usesCalcOrderTotals": { "type": "boolean" }
+        },
+        "required": ["place", "file", "line", "function", "role", "rounding", "perLine", "usesCalcOrderTotals"]
+      }
+    },
+    "unsure": { "type": "array", "items": { "type": "string" } }
+  },
+  "required": ["callers", "unsure"]
+}
