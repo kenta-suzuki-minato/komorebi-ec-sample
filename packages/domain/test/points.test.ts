@@ -77,14 +77,32 @@ describe('calcPointExpiryDate（日本時間で判定する）', () => {
 });
 
 // 要件定義書 3.4 との違い（金額計算の回帰テスト KEC-22 で見つかったもの）。
-// it.fails は「いまは失敗する」ことを確かめるテスト。直したら it に戻す。
 describe('calcEarnedPoints（要件定義書 3.4）', () => {
-  it.fails('[TC-PT-004][B2] BT-350＋包装：ギフト包装料にはポイントがつかない（33ポイント）', () => {
+  it('[TC-PT-004][B2] BT-350＋包装：ギフト包装料にはポイントがつかない（33ポイント）', () => {
     const lines: PricedLine[] = [product(3300), { lineType: 'gift_wrap', amount: 350, taxRate: 0.1 }];
     expect(calcEarnedPoints(lines)).toBe(33);
   });
 
-  it.fails('[TC-PT-005][B3] 保存容器S＋L（2明細、2,310円）は23ポイント（端数は注文ごとに切り捨て）', () => {
+  it('[TC-PT-005][B3] 保存容器S＋L（2明細、2,310円）は23ポイント（端数は注文ごとに切り捨て）', () => {
     expect(calcEarnedPoints([product(880), product(1430)])).toBe(23);
+  });
+
+  // 以下、テストIDは未採番（テスト仕様書に載ったら先頭にIDを付ける）
+  it('保存容器S・M・L（880円・1,100円・1,430円）をそれぞれ包装、送料550円 → 商品代金3,410円で34ポイント', () => {
+    const giftWrap: PricedLine = { lineType: 'gift_wrap', amount: 350, taxRate: 0.1 };
+    const lines: PricedLine[] = [
+      product(880),
+      giftWrap,
+      product(1100),
+      giftWrap,
+      product(1430),
+      giftWrap,
+      shipping(550),
+    ];
+    expect(calcEarnedPoints(lines)).toBe(34);
+  });
+
+  it('ギフト包装料だけでは0ポイント', () => {
+    expect(calcEarnedPoints([{ lineType: 'gift_wrap', amount: 350, taxRate: 0.1 }])).toBe(0);
   });
 });

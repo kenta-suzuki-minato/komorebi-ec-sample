@@ -4,11 +4,16 @@ import type { PricedLine } from './tax';
 /** 100円（税込）につき1ポイント */
 export const POINT_UNIT_YEN = 100;
 
-/** 出荷時に付与するポイント数 */
+/**
+ * 出荷時に付与するポイント数。
+ * 対象は税込の商品代金だけ（送料・ギフト包装料は対象外）。
+ * 100円未満の端数は、明細ごとではなく注文の商品代金の合計で切り捨てる。
+ */
 export function calcEarnedPoints(lines: readonly PricedLine[]): number {
-  return lines
-    .filter((line) => line.lineType !== 'shipping')
-    .reduce((points, line) => points + Math.floor(line.amount / POINT_UNIT_YEN), 0);
+  const productAmount = lines
+    .filter((line) => line.lineType === 'product')
+    .reduce((sum, line) => sum + line.amount, 0);
+  return Math.floor(productAmount / POINT_UNIT_YEN);
 }
 
 /**
