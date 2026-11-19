@@ -65,7 +65,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(increase({__name__=~\"claude_code_session_count.*\"}[$__range]))",
+          "expr": "sum(max_over_time({__name__=~\"claude_code_session_count.*\"}[$__range]) - (last_over_time({__name__=~\"claude_code_session_count.*\"}[$__range] offset $__range) or max_over_time({__name__=~\"claude_code_session_count.*\"}[$__range]) * 0)) or vector(0)",
           "instant": true,
           "legendFormat": "セッション"
         }
@@ -116,7 +116,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(increase({__name__=~\"claude_code_commit_count.*\"}[$__range]))",
+          "expr": "sum(max_over_time({__name__=~\"claude_code_commit_count.*\"}[$__range]) - (last_over_time({__name__=~\"claude_code_commit_count.*\"}[$__range] offset $__range) or max_over_time({__name__=~\"claude_code_commit_count.*\"}[$__range]) * 0)) or vector(0)",
           "instant": true,
           "legendFormat": "コミット"
         }
@@ -167,7 +167,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(increase({__name__=~\"claude_code_pull_request_count.*\"}[$__range]))",
+          "expr": "sum(max_over_time({__name__=~\"claude_code_pull_request_count.*\"}[$__range]) - (last_over_time({__name__=~\"claude_code_pull_request_count.*\"}[$__range] offset $__range) or max_over_time({__name__=~\"claude_code_pull_request_count.*\"}[$__range]) * 0)) or vector(0)",
           "instant": true,
           "legendFormat": "PR"
         }
@@ -218,7 +218,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(increase({__name__=~\"claude_code_lines_of_code_count.*\", type=\"added\"}[$__range]))",
+          "expr": "sum(max_over_time({__name__=~\"claude_code_lines_of_code_count.*\", type=\"added\"}[$__range]) - (last_over_time({__name__=~\"claude_code_lines_of_code_count.*\", type=\"added\"}[$__range] offset $__range) or max_over_time({__name__=~\"claude_code_lines_of_code_count.*\", type=\"added\"}[$__range]) * 0)) or vector(0)",
           "instant": true,
           "legendFormat": "追加した行"
         }
@@ -269,7 +269,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(increase({__name__=~\"claude_code_lines_of_code_count.*\", type=\"removed\"}[$__range]))",
+          "expr": "sum(max_over_time({__name__=~\"claude_code_lines_of_code_count.*\", type=\"removed\"}[$__range]) - (last_over_time({__name__=~\"claude_code_lines_of_code_count.*\", type=\"removed\"}[$__range] offset $__range) or max_over_time({__name__=~\"claude_code_lines_of_code_count.*\", type=\"removed\"}[$__range]) * 0)) or vector(0)",
           "instant": true,
           "legendFormat": "削除した行"
         }
@@ -320,7 +320,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(increase({__name__=~\"claude_code_token_usage.*\"}[$__range]))",
+          "expr": "sum(max_over_time({__name__=~\"claude_code_token_usage.*\"}[$__range]) - (last_over_time({__name__=~\"claude_code_token_usage.*\"}[$__range] offset $__range) or max_over_time({__name__=~\"claude_code_token_usage.*\"}[$__range]) * 0)) or vector(0)",
           "instant": true,
           "legendFormat": "トークン"
         }
@@ -371,7 +371,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(increase({__name__=~\"claude_code_active_time.*\"}[$__range]))",
+          "expr": "sum(max_over_time({__name__=~\"claude_code_active_time.*\"}[$__range]) - (last_over_time({__name__=~\"claude_code_active_time.*\"}[$__range] offset $__range) or max_over_time({__name__=~\"claude_code_active_time.*\"}[$__range]) * 0)) or vector(0)",
           "instant": true,
           "legendFormat": "操作していた時間"
         }
@@ -421,7 +421,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(increase({__name__=~\"claude_code_session_count.*\"}[1d]))",
+          "expr": "sum(max_over_time({__name__=~\"claude_code_session_count.*\"}[1d] offset -1d) - (last_over_time({__name__=~\"claude_code_session_count.*\"}[1d]) or max_over_time({__name__=~\"claude_code_session_count.*\"}[1d] offset -1d) * 0)) or vector(0)",
           "interval": "1d",
           "legendFormat": "セッション"
         },
@@ -431,7 +431,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(increase({__name__=~\"claude_code_lines_of_code_count.*\", type=\"added\"}[1d]))",
+          "expr": "sum(max_over_time({__name__=~\"claude_code_lines_of_code_count.*\", type=\"added\"}[1d] offset -1d) - (last_over_time({__name__=~\"claude_code_lines_of_code_count.*\", type=\"added\"}[1d]) or max_over_time({__name__=~\"claude_code_lines_of_code_count.*\", type=\"added\"}[1d] offset -1d) * 0)) or vector(0)",
           "interval": "1d",
           "legendFormat": "追加した行"
         },
@@ -441,7 +441,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(increase({__name__=~\"claude_code_lines_of_code_count.*\", type=\"removed\"}[1d]))",
+          "expr": "sum(max_over_time({__name__=~\"claude_code_lines_of_code_count.*\", type=\"removed\"}[1d] offset -1d) - (last_over_time({__name__=~\"claude_code_lines_of_code_count.*\", type=\"removed\"}[1d]) or max_over_time({__name__=~\"claude_code_lines_of_code_count.*\", type=\"removed\"}[1d] offset -1d) * 0)) or vector(0)",
           "interval": "1d",
           "legendFormat": "削除した行"
         },
@@ -451,7 +451,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(increase({__name__=~\"claude_code_commit_count.*\"}[1d]))",
+          "expr": "sum(max_over_time({__name__=~\"claude_code_commit_count.*\"}[1d] offset -1d) - (last_over_time({__name__=~\"claude_code_commit_count.*\"}[1d]) or max_over_time({__name__=~\"claude_code_commit_count.*\"}[1d] offset -1d) * 0)) or vector(0)",
           "interval": "1d",
           "legendFormat": "コミット"
         },
@@ -461,7 +461,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(increase({__name__=~\"claude_code_pull_request_count.*\"}[1d]))",
+          "expr": "sum(max_over_time({__name__=~\"claude_code_pull_request_count.*\"}[1d] offset -1d) - (last_over_time({__name__=~\"claude_code_pull_request_count.*\"}[1d]) or max_over_time({__name__=~\"claude_code_pull_request_count.*\"}[1d] offset -1d) * 0)) or vector(0)",
           "interval": "1d",
           "legendFormat": "PR"
         },
@@ -471,7 +471,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "sum(increase({__name__=~\"claude_code_token_usage.*\"}[1d]))",
+          "expr": "sum(max_over_time({__name__=~\"claude_code_token_usage.*\"}[1d] offset -1d) - (last_over_time({__name__=~\"claude_code_token_usage.*\"}[1d]) or max_over_time({__name__=~\"claude_code_token_usage.*\"}[1d] offset -1d) * 0)) or vector(0)",
           "interval": "1d",
           "legendFormat": "トークン"
         }
@@ -526,7 +526,125 @@
           },
           "interval": "1d",
           "legendFormat": "{{type}}",
-          "expr": "sum by (type) (increase({__name__=~\"claude_code_token_usage.*\"}[1d]))"
+          "expr": "sum by (type) (max_over_time({__name__=~\"claude_code_token_usage.*\"}[1d] offset -1d) - (last_over_time({__name__=~\"claude_code_token_usage.*\"}[1d]) or max_over_time({__name__=~\"claude_code_token_usage.*\"}[1d] offset -1d) * 0))"
+        }
+      ]
+    },
+    {
+      "id": 10,
+      "type": "table",
+      "title": "合計（Inspect → Data で CSV に書き出せる）",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 22
+      },
+      "fieldConfig": {
+        "defaults": {
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(max_over_time({__name__=~\"claude_code_session_count.*\"}[$__range]) - (last_over_time({__name__=~\"claude_code_session_count.*\"}[$__range] offset $__range) or max_over_time({__name__=~\"claude_code_session_count.*\"}[$__range]) * 0)) or vector(0)",
+          "instant": true,
+          "legendFormat": "セッション"
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(max_over_time({__name__=~\"claude_code_commit_count.*\"}[$__range]) - (last_over_time({__name__=~\"claude_code_commit_count.*\"}[$__range] offset $__range) or max_over_time({__name__=~\"claude_code_commit_count.*\"}[$__range]) * 0)) or vector(0)",
+          "instant": true,
+          "legendFormat": "コミット"
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(max_over_time({__name__=~\"claude_code_pull_request_count.*\"}[$__range]) - (last_over_time({__name__=~\"claude_code_pull_request_count.*\"}[$__range] offset $__range) or max_over_time({__name__=~\"claude_code_pull_request_count.*\"}[$__range]) * 0)) or vector(0)",
+          "instant": true,
+          "legendFormat": "PR"
+        },
+        {
+          "refId": "D",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(max_over_time({__name__=~\"claude_code_lines_of_code_count.*\", type=\"added\"}[$__range]) - (last_over_time({__name__=~\"claude_code_lines_of_code_count.*\", type=\"added\"}[$__range] offset $__range) or max_over_time({__name__=~\"claude_code_lines_of_code_count.*\", type=\"added\"}[$__range]) * 0)) or vector(0)",
+          "instant": true,
+          "legendFormat": "追加した行"
+        },
+        {
+          "refId": "E",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(max_over_time({__name__=~\"claude_code_lines_of_code_count.*\", type=\"removed\"}[$__range]) - (last_over_time({__name__=~\"claude_code_lines_of_code_count.*\", type=\"removed\"}[$__range] offset $__range) or max_over_time({__name__=~\"claude_code_lines_of_code_count.*\", type=\"removed\"}[$__range]) * 0)) or vector(0)",
+          "instant": true,
+          "legendFormat": "削除した行"
+        },
+        {
+          "refId": "F",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(max_over_time({__name__=~\"claude_code_token_usage.*\"}[$__range]) - (last_over_time({__name__=~\"claude_code_token_usage.*\"}[$__range] offset $__range) or max_over_time({__name__=~\"claude_code_token_usage.*\"}[$__range]) * 0)) or vector(0)",
+          "instant": true,
+          "legendFormat": "トークン"
+        },
+        {
+          "refId": "G",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(max_over_time({__name__=~\"claude_code_active_time.*\"}[$__range]) - (last_over_time({__name__=~\"claude_code_active_time.*\"}[$__range] offset $__range) or max_over_time({__name__=~\"claude_code_active_time.*\"}[$__range]) * 0)) or vector(0)",
+          "instant": true,
+          "legendFormat": "操作していた時間（秒）"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "reduce",
+          "options": {
+            "mode": "seriesToRows",
+            "reducers": [
+              "lastNotNull"
+            ],
+            "includeTimeField": false
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "renameByName": {
+              "Field": "項目",
+              "Last *": "値"
+            }
+          }
         }
       ]
     }
