@@ -32,9 +32,14 @@ export interface OrderTotals {
   breakdown: TaxBreakdown[];
 }
 
+/** 税率をパーセントの整数にする（0.1 → 10）。0.1 * 100 の浮動小数点の誤差を丸める */
+export function taxRatePercent(rate: number): number {
+  return Math.round(rate * 100);
+}
+
 /** 税込金額に含まれる消費税額（1円未満切り捨て） */
 export function taxIncluded(amount: number, rate: number): number {
-  const percent = Math.round(rate * 100);
+  const percent = taxRatePercent(rate);
   return Math.floor((amount * percent) / (100 + percent));
 }
 

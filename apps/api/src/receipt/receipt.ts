@@ -1,4 +1,4 @@
-import { calcOrderTotals, formatYen, TAX_RATES, type TaxBreakdown } from '@komorebi/domain';
+import { calcOrderTotals, formatYen, TAX_RATES, taxRatePercent, type TaxBreakdown } from '@komorebi/domain';
 import { toPricedLines } from '../orderLines';
 import type { OrderRecord } from '../types';
 
@@ -21,9 +21,9 @@ export interface ReceiptData {
 /** 明細がない場合も、標準税率の行（0円）を1行載せる */
 const EMPTY_STANDARD_ROW: TaxBreakdown = { rate: TAX_RATES.standard, taxableAmount: 0, tax: 0 };
 
-/** 0.1 → "10%対象"（税率の表示用。金額の丸めではない） */
+/** 0.1 → "10%対象" */
 function rateLabel(rate: number): string {
-  return `${Math.round(rate * 100)}%対象`;
+  return `${taxRatePercent(rate)}%対象`;
 }
 
 /** 合計と税率ごとの対象額・消費税額は calcOrderTotals の結果をそのまま載せる（KEC-17） */

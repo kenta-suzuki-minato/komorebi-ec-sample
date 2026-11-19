@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { calcOrderTotals, taxIncluded, type PricedLine } from '../src/tax';
+import { calcOrderTotals, taxIncluded, taxRatePercent, type PricedLine } from '../src/tax';
 
 const product = (amount: number): PricedLine => ({ lineType: 'product', amount, taxRate: 0.1 });
+
+describe('taxRatePercent', () => {
+  it.each([
+    [0.1, 10],
+    [0.08, 8],
+  ])('税率%sは%d%%', (rate, expected) => {
+    expect(taxRatePercent(rate)).toBe(expected);
+  });
+});
 
 describe('taxIncluded', () => {
   it.each([
