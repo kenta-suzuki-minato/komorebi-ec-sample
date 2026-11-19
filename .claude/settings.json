@@ -7,5 +7,48 @@
       "Read(./data/**)",
       "Read(./legacy/old-shop/config.php)"
     ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "statusMessage": "編集したファイルにlintを実行しています",
+            "command": "f=$(node -p \"JSON.parse(require('fs').readFileSync(0, 'utf8')).tool_input.file_path\"); case \"$f\" in *.ts|*.tsx|*.js|*.mjs) pnpm exec eslint --no-warn-ignored \"$f\" >&2 || exit 2 ;; esac"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "statusMessage": "作業を終える前にテストを実行しています",
+            "timeout": 300,
+            "command": "node -e \"process.exit(JSON.parse(require('fs').readFileSync(0, 'utf8')).stop_hook_active ? 0 : 1)\" && exit 0; out=$(NO_COLOR=1 pnpm test 2>&1) && exit 0; printf '%s\\n' \"$out\" | tail -n 40 >&2; echo 'テストが失敗しています（pnpm test）。原因を直してから作業を終えてください。テストの期待値を変えるときは、先に人に確認してください。' >&2; exit 2"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "if": "Bash(git push *)",
+            "command": "c=$(node -p \"JSON.parse(require('fs').readFileSync(0, 'utf8')).tool_input.command\"); b=$(git branch --show-current); if printf '%s\\n' \"$c\" | grep -Eq '(^|[ :])(develop|main)([ ;]|$)' || [ \"$b\" = develop ] || [ \"$b\" = main ]; then echo 'developとmainには直接pushできません。作業用のブランチにpushして、PRを作ってください（AGENTS.md）。' >&2; exit 2; fi"
+          },
+          {
+            "type": "command",
+            "if": "PowerShell(git push *)",
+            "command": "c=$(node -p \"JSON.parse(require('fs').readFileSync(0, 'utf8')).tool_input.command\"); b=$(git branch --show-current); if printf '%s\\n' \"$c\" | grep -Eq '(^|[ :])(develop|main)([ ;]|$)' || [ \"$b\" = develop ] || [ \"$b\" = main ]; then echo 'developとmainには直接pushできません。作業用のブランチにpushして、PRを作ってください（AGENTS.md）。' >&2; exit 2; fi"
+          }
+        ]
+      }
+    ]
   }
 }
