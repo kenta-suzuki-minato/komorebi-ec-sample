@@ -1,0 +1,23 @@
+{
+  "type": "object",
+  "properties": {
+    "cases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "description": "TC-CHK-101 から連番" },
+          "viewpointId": { "type": "string", "description": "VP-01 など観点表のID" },
+          "screen": { "type": "string" },
+          "title": { "type": "string" },
+          "precondition": { "type": "string" },
+          "steps": { "type": "array", "items": { "type": "string" } },
+          "expected": { "type": "string" },
+          "priority": { "type": "string", "enum": ["高", "中", "低"] }
+        },
+        "required": ["id", "viewpointId", "screen", "title", "steps", "expected", "priority"]
+      }
+    }
+  },
+  "required": ["cases"]
+}
