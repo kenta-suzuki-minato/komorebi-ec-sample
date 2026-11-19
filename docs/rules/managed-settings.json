@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(//**/.env)",
+      "Read(//**/.env.*)",
+      "Read(~/.ssh/**)"
+    ],
+    "disableBypassPermissionsMode": "disable"
+  },
+  "disableAutoMode": "disable",
+  "allowManagedMcpServersOnly": true,
+  "allowedMcpServers": [
+    { "serverName": "komorebi_db" },
+    { "serverUrl": "https://code.claude.com/docs/mcp" }
+  ],
+  "attribution": {
+    "pr": "この変更には、AIツール（Claude Code）を使っています。"
+  }
+}
