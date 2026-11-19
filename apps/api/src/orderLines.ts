@@ -1,7 +1,8 @@
-import type { PricedLine } from '@komorebi/domain';
+import { TAX_RATES, type PricedLine } from '@komorebi/domain';
 import type { OrderLineRecord } from './types';
 
-const TAX_RATE_BY_CODE = { standard: 0.1 } as const;
+/** DBの税率コード → 税率。値は domain の TAX_RATES を使う（KEC-17） */
+const TAX_RATE_BY_CODE = { standard: TAX_RATES.standard } as const;
 
 /** DBの明細を金額計算用の明細に変換する */
 export function toPricedLines(lines: readonly OrderLineRecord[]): PricedLine[] {
