@@ -1,0 +1,32 @@
+# OpenTelemetry Collector：Claude Code が OTLP で送るメトリクスとイベントを受け取る。
+# メトリクスは Prometheus が読める形にして 8889 番で公開し、イベントは件数だけをログに出す（保存しない）。
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  # Claude Code は既定で差分（delta）を送る。Prometheus 用に累計（cumulative）に直す
+  deltatocumulative: {}
+  batch: {}
+
+exporters:
+  prometheus:
+    endpoint: 0.0.0.0:8889
+    metric_expiration: 180m
+  debug:
+    verbosity: basic
+
+service:
+  pipelines:
+    metrics:
+      receivers: [otlp]
+      processors: [deltatocumulative, batch]
+      exporters: [prometheus]
+    logs:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [debug]

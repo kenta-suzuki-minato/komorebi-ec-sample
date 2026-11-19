@@ -1,0 +1,2 @@
+# Grafana から書き出した数字（CSV）はコミットしない
+export/
