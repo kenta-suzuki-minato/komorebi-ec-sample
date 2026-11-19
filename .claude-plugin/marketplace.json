@@ -1,0 +1,14 @@
+{
+  "name": "minato-digital",
+  "description": "みなとデジタル 開発チームのプラグイン",
+  "owner": {
+    "name": "みなとデジタル 開発チーム"
+  },
+  "plugins": [
+    {
+      "name": "minato-sier",
+      "source": "./plugins/minato-sier",
+      "description": "設計書とコードの同期、お客様向けの文面（チームの共通手順）"
+    }
+  ]
+}
